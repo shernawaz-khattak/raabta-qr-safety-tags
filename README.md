@@ -14,6 +14,15 @@ Raabta QR helps a finder reach the guardian of someone who needs assistance. A g
 
 The finder preview uses fictional details and keeps sample reports in the browser. For immediate danger, contact local emergency services directly.
 
+## Project guide
+
+| If you want to change… | Start here |
+| --- | --- |
+| The bilingual finder form, guardian dashboard or coordinator queue | [Browser interface](assets/raabta.js) and [styles](assets/raabta.css) |
+| How the app issues tags, accepts reports or checks workspace access | [Node.js server](server.js) |
+| How production data is stored | [PostgreSQL schema](migrations/001_raabta_state.sql) |
+| How Vercel serves the interface and forwards API calls | [Static build](build.js), [routing configuration](vercel.json) and [API entry point](api/handler.js) |
+
 ## Run locally
 
 Install Node.js 20 or later, then run these commands from the project directory.
@@ -23,7 +32,7 @@ npm ci
 npm start
 ```
 
-Open [localhost:3000](http://localhost:3000). On first start in development mode, the app creates a local `data.json` with fictional profiles. The following accounts are for local testing.
+Open [localhost:3000](http://localhost:3000). With `DATABASE_URL` unset, the first development start creates `data.json` with fictional profiles. Use the accounts below to explore the guardian and coordinator workspaces. To try the finder experience on the same machine, open the [local fictional tag](http://localhost:3000/#finder-preview).
 
 | Workspace | Email | Local password |
 | --- | --- | --- |
@@ -40,6 +49,6 @@ Import the repository into Vercel, connect a Neon PostgreSQL database, and confi
 | `SESSION_SECRET` | Random secret used to sign session cookies. |
 | `RAABTA_COORDINATOR_PASSWORD` | Initial password for the coordinator account created on a fresh database. |
 
-Vercel runs `node build.js` to publish the interface and routes API requests to the Node.js handler. Production stores accounts, tags, and reports in PostgreSQL. The `/api/health` endpoint checks database connectivity.
+Vercel runs `node build.js` to publish the interface and routes API requests to the Node.js handler. Production stores accounts, tags, and reports in PostgreSQL. The server initializes the `raabta_state` table on first use. A successful `GET /api/health` returns `{"ok":true}` after reading application state.
 
 The first 50 guardian accounts receive free access. Registration closes once those places are claimed. Billing is reserved for a future release.
