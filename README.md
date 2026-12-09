@@ -1,54 +1,73 @@
 # Raabta QR Safety Tags
 
-Raabta QR helps a finder reach the guardian of someone who needs assistance. A guardian prints a QR tag for a bag or wallet. Scanning it opens an English or Urdu report form in the phone’s browser. The guardian chooses the assistance note a finder can read. Contact details stay in the guardian and coordinator workspaces.
+Raabta QR helps a finder let a guardian know where someone in their care has been found. Scanning a printed tag opens an English or Urdu form in the finder’s phone browser. The finder can read the guardian’s assistance note and send a nearby landmark without signing in. The guardian’s contact details stay in the guardian and coordinator workspaces.
 
-[Open Raabta QR](https://raabta-qr.vercel.app/) · [Try a fictional tag](https://raabta-qr.vercel.app/#finder-preview)
+[Open the live app](https://raabta-qr.vercel.app/) · [Try a fictional tag](https://raabta-qr.vercel.app/#finder-preview)
 
-## How it works
+[About the project](#about-the-project) · [Getting started](#getting-started) · [Usage](#usage) · [Deployment](#deployment)
 
-| Person | What they can do |
+## About the project
+
+| Role | Main features |
 | --- | --- |
-| Guardian | Create a tag, download or print the card, edit its public note, and replace a lost tag. Open a recent update to see the finder’s message, map link, and WhatsApp callback link when available. |
-| Finder | Scan a tag without signing in, enter a landmark or choose to share a location, and receive a case reference after sending the report. |
-| Coordinator | Search the case queue, record contact attempts, update the guardian, and mark a case resolved. |
+| Guardian | Create a tag for a bag or wallet, download or print the card, edit the public assistance note, and replace a lost tag. View incoming reports with a map or WhatsApp callback link when the finder shares those details. |
+| Finder | Scan the tag, enter a landmark or choose to share a location, and optionally add a message or callback number. A submitted report returns a case reference. |
+| Coordinator | Search the case queue, record contact attempts, send updates to the guardian, and mark a case resolved. |
 
-The finder preview uses fictional details and keeps sample reports in the browser. For immediate danger, contact local emergency services directly.
+For immediate danger, contact local emergency services directly.
 
-## Project guide
+### Built with
 
-| If you want to change… | Start here |
-| --- | --- |
-| The bilingual finder form, guardian dashboard or coordinator queue | [Browser interface](assets/raabta.js) and [styles](assets/raabta.css) |
-| How the app issues tags, accepts reports or checks workspace access | [Node.js server](server.js) |
-| How production data is stored | [PostgreSQL schema](migrations/001_raabta_state.sql) |
-| How Vercel serves the interface and forwards API calls | [Static build](build.js), [routing configuration](vercel.json) and [API entry point](api/handler.js) |
+- **HTML, CSS and JavaScript** power the [browser interface](assets/raabta.js) and its [styles](assets/raabta.css).
+- **Node.js** serves the [application and API](server.js). The `qrcode` package generates scannable tags.
+- **PostgreSQL** stores production data through the `pg` client and the [application schema](migrations/001_raabta_state.sql). The hosted app uses Vercel and Neon.
 
-## Run locally
+## Getting started
 
-Install Node.js 20 or later, then run these commands from the project directory.
+### Prerequisites
+
+Install Node.js 20 or later with npm. For the local demo, use development mode and leave `DATABASE_URL` unset. On first startup, the server creates `data.json` with fictional profiles.
+
+### Installation
 
 ```sh
+git clone https://github.com/shernawaz-khattak/raabta-qr-safety-tags.git
+cd raabta-qr-safety-tags
 npm ci
 npm start
 ```
 
-Open [localhost:3000](http://localhost:3000). With `DATABASE_URL` unset, the first development start creates `data.json` with fictional profiles. Use the accounts below to explore the guardian and coordinator workspaces. To try the finder experience on the same machine, open the [local fictional tag](http://localhost:3000/#finder-preview).
+Open [Raabta QR on localhost](http://localhost:3000). To explore a signed-in workspace, use one of the seeded development accounts.
 
-| Workspace | Email | Local password |
+| Local workspace | Email | Demo password |
 | --- | --- | --- |
 | Guardian | `sara@raabta.demo` | `SaraDemo2026!` |
 | Coordinator | `coordinator@raabta.demo` | `RaabtaCoord2026!` |
 
-## Deploy on Vercel
+## Usage
 
-Import the repository into Vercel, connect a Neon PostgreSQL database, and configure the following production environment variables before deploying.
+**Try reporting a meeting point.** Imagine you find someone near the information desk at a library and want to tell their guardian where to meet.
+
+1. Open the [fictional tag preview](https://raabta-qr.vercel.app/#finder-preview) or its [local equivalent](http://localhost:3000/#finder-preview).
+2. Read the assistance note. Under **Nearby landmark**, enter `Library information desk`. You can leave the location and callback number blank.
+3. Select **Try a sample report**. The preview displays **Sample report complete** with reference `SAMPLE-001`.
+
+The sample stays in the browser. With a real tag, the guardian and coordinator receive the report in their workspaces, and the finder gets a case reference for follow-up.
+
+## Deployment
+
+Import the repository into Vercel, connect a Neon PostgreSQL database, and set these production environment variables before deploying.
 
 | Variable | Purpose |
 | --- | --- |
-| `DATABASE_URL` | Pooled PostgreSQL connection string. |
-| `SESSION_SECRET` | Random secret used to sign session cookies. |
-| `RAABTA_COORDINATOR_PASSWORD` | Initial password for the coordinator account created on a fresh database. |
+| `DATABASE_URL` | Pooled PostgreSQL connection string |
+| `SESSION_SECRET` | Random secret for signing session cookies |
+| `RAABTA_COORDINATOR_PASSWORD` | Initial coordinator password for a fresh database |
 
-Vercel runs `node build.js` to publish the interface and routes API requests to the Node.js handler. Production stores accounts, tags, and reports in PostgreSQL. The server initializes the `raabta_state` table on first use. A successful `GET /api/health` returns `{"ok":true}` after reading application state.
+The [Vercel configuration](vercel.json) runs [`node build.js`](build.js) to copy the interface into `public/` and routes API requests through the [serverless handler](api/handler.js). The server initializes the `raabta_state` table on first use. A successful `GET /api/health` returns `{"ok":true}` after reading application state.
 
-The first 50 guardian accounts receive free access. Registration closes once those places are claimed. Billing is reserved for a future release.
+The first 50 guardian accounts receive free access. Registration closes when those places are claimed. Billing is planned for a future release.
+
+## Acknowledgments
+
+README structure adapted from [Best-README-Template](https://github.com/othneildrew/Best-README-Template).
