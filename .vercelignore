@@ -1,0 +1,7 @@
+data.json
+node_modules/
+work/
+outputs/
+.git/
+.env
+.env.*

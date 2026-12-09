@@ -1,0 +1,12 @@
+node_modules/
+data.json
+.env
+.DS_Store
+work/
+outputs/
+
+.vercel/
+.env.*
+public/
+.vercel
+.env*

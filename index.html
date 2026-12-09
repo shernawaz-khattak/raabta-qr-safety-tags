@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#145b49"><meta name="referrer" content="no-referrer">
+<title>Raabta QR · Safety tags</title>
+<link rel="stylesheet" href="/assets/raabta.css"><script defer src="/assets/raabta.js"></script>
+</head><body data-view="loading">
+<header class="top"><div class="shell top-inner">
+<div class="brand"><span class="mark" aria-hidden="true">⌁</span>Raabta QR</div>
+<div class="right"><span id="workspace"></span><button id="lang" class="lang" onclick="toggleLang()">اردو</button>
+<button id="signout" class="smallbtn" onclick="logout()">Sign out</button></div></div></header>
+<div id="connection" class="connection" role="status" hidden></div>
+<div class="shell layout"><nav class="side" aria-label="Workspace">
+<button class="nav" data-page="home">Overview</button><button class="nav" data-page="people">Safety tags</button>
+<button class="nav" data-page="reports">Reports <span id="reportcount"></span></button>
+<button class="nav" data-page="coordinator">Case queue</button></nav>
+<main class="content" id="app"><p class="loading" role="status">Opening Raabta…</p></main>
+<main class="content" id="sample" hidden></main></div>
+<div id="modal"></div><div id="toast" class="toast hidden" role="status"></div>
+</body></html>
