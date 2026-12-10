@@ -4,6 +4,8 @@ Raabta helps a finder tell a guardian where to meet someone in their care. A pri
 
 [Open Raabta](https://raabta-qr.vercel.app/) · [Try the fictional tag](https://raabta-qr.vercel.app/#finder-preview)
 
+![Child wearing a QR tag on a backpack beside a phone scanning a code](docs/images/raabta-qr-safety-tag.png)
+
 ## About the project
 
 | Who uses it | What they can do |
