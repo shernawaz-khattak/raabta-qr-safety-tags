@@ -1,1 +1,18 @@
-{"name":"raabta-qr","version":"1.0.0","private":true,"description":"Raabta QR community safety app","engines":{"node":">=20"},"scripts":{"start":"node server.js"},"dependencies":{"pg":"^8.23.1","qrcode":"^1.5.4"}}
+{
+  "name": "raabta-qr",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Raabta QR community safety app",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/api.test.cjs",
+    "build": "node build.js"
+  },
+  "dependencies": {
+    "pg": "^8.23.1",
+    "qrcode": "^1.5.4"
+  }
+}

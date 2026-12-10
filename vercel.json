@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
     "api/handler.js": {
-      "includeFiles": "index.html",
+      "includeFiles": "{index.html,privacy.html,migrations/002_sessions_and_limits.sql}",
       "maxDuration": 60
     }
   },

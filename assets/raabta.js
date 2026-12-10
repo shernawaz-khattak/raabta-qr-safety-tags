@@ -106,6 +106,7 @@ function authMode(next){
   <div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" required autocomplete="email"></div>
   <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" required minlength="${register?10:1}" autocomplete="${register?'new-password':'current-password'}">
   ${register?'<small>Use at least 10 characters.</small>':''}</div>
+  <p><a href="/privacy.html" target="_blank" rel="noopener noreferrer">Privacy notice</a></p>
   <p id="autherror" role="alert" class="error"></p><button class="primary full" ${register && slots===0?'disabled':''}>${register?'Create account':'Sign in'}</button></form>`;
 }
 async function authSubmit(e){
@@ -322,6 +323,7 @@ async function renderFinder(a=finderSurface()){
   <div class="field"><label for="message">${say('Message (optional)','پیغام (اختیاری)')}</label><textarea id="message" maxlength="300" rows="2">${esc(draft.message)}</textarea></div>
   <div class="field"><label for="callback">${say('Your callback number (optional)','آپ کا رابطہ نمبر (اختیاری)')}</label><input type="tel" id="callback" dir="ltr" maxlength="24" value="${esc(draft.callback)}"></div>
   <p class="privacy">${sample?say('Use made-up details to try the form.','فارم آزمانے کے لیے فرضی تفصیلات استعمال کریں۔'):say('The guardian and coordinator can see the details you send. For immediate danger, contact local emergency services directly.','آپ کی بھیجی گئی معلومات سرپرست اور رابطہ کار دیکھ سکتے ہیں۔ فوری خطرے میں مقامی ہنگامی خدمات سے براہ راست رابطہ کریں۔')}</p>
+  ${sample?'':`<p><a href="/privacy.html${urdu?'#ur':''}" target="_blank" rel="noopener noreferrer">${say('How Raabta uses your report','رابطہ آپ کی رپورٹ کیسے استعمال کرتا ہے؟')}</a></p>`}
   <p class="error" role="alert">${esc(finderError)}</p>
   <button class="primary full" id="submit" ${sending||findingLocation?'disabled':''}>${sample?say('Try a sample report','نمونہ رپورٹ آزمائیں'):sending?say('Sending…','بھیجا جا رہا ہے…'):say('Send private report','نجی اطلاع بھیجیں')}</button>
   </form></div>`;
@@ -358,7 +360,7 @@ async function submitReport(event){
     const result=await api('/api/report',{...draft,token:tagToken,location:loc,requestId});
     receipt=result.id;loc=null;Object.keys(draft).forEach(key=>draft[key]='');
   }catch(error){
-    finderError=error.status===404?say('This tag has been replaced or is unavailable.','یہ ٹیگ تبدیل ہو چکا ہے یا دستیاب نہیں۔'):error.status===429?say('Please wait a minute before trying again.','ایک منٹ بعد دوبارہ کوشش کریں۔'):say('Could not confirm delivery. Your details are still here. Please retry.','اطلاع بھیجنے کی تصدیق نہیں ہو سکی۔ آپ کی معلومات یہیں ہیں۔ دوبارہ کوشش کریں۔');
+    finderError=error.status===400?say(error.message,'درج کی گئی تفصیلات چیک کریں۔'):error.status===413?say('Shorten your report and try again.','رپورٹ مختصر کر کے دوبارہ کوشش کریں۔'):error.status===404?say('This tag has been replaced or is unavailable.','یہ ٹیگ تبدیل ہو چکا ہے یا دستیاب نہیں۔'):error.status===429?say('Please wait a minute before trying again.','ایک منٹ بعد دوبارہ کوشش کریں۔'):say('Could not confirm delivery. Your details are still here. Please retry.','اطلاع بھیجنے کی تصدیق نہیں ہو سکی۔ آپ کی معلومات یہیں ہیں۔ دوبارہ کوشش کریں۔');
   }finally{sending=false;renderFinder($('#app'))}
 }
 
@@ -419,7 +421,7 @@ function showTag(id){
   $('#modal').innerHTML=`<div class="modalback" onclick="if(event.target===this)closeModal()"><div class="modal tag-dialog">
     <button class="close" onclick="closeModal()">×</button>
     <h2>${esc(person.name)}</h2>
-    <p class="sub">Print this card and attach it to a bag or wallet.</p>
+    <p class="sub">Print on a flat, light surface. Keep the full white border around the QR code, use dark ink, and test the finished tag with a phone before attaching it.</p>
     <div class="qr"><img alt="Scannable Raabta QR tag" width="180" height="180" src="/api/qr.svg?t=${token}"></div>
     <div class="scan-instruction"><b>Raabta QR</b><br>Scan to send a private report.<br><span lang="ur" dir="rtl">نجی اطلاع بھیجنے کے لیے اسکین کریں</span></div>
     <div class="tag-actions"><button class="primary" onclick="downloadCard()">Download printable card</button>

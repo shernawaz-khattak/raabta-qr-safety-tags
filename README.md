@@ -61,12 +61,28 @@ Import the repository into Vercel, connect a Neon PostgreSQL database, and set t
 | Variable | Purpose |
 | --- | --- |
 | `DATABASE_URL` | Pooled PostgreSQL connection string |
-| `SESSION_SECRET` | Random secret for signing session cookies |
-| `RAABTA_COORDINATOR_PASSWORD` | Initial coordinator password for a fresh database |
+| `SESSION_SECRET` | Random secret used to derive short-lived rate-limit keys |
+| `RAABTA_COORDINATOR_PASSWORD` | Unique initial coordinator password of at least 16 characters for a fresh database |
 
 The [Vercel configuration](vercel.json) runs [`node build.js`](build.js) to copy the interface into `public/` and routes API requests through the [serverless handler](api/handler.js). The server initializes the `raabta_state` table on first use. A successful `GET /api/health` returns `{"ok":true}` after reading application state.
 
 The first 50 guardian accounts receive free access. Registration closes when those places are claimed. Billing is planned for a future release.
+
+## Privacy and verification
+
+Finders can read the [English and Urdu privacy notice](https://raabta-qr.vercel.app/privacy.html) before submitting a report. Resolved cases, including any submitted location, stay in the database. Upgrading from the original cookie format requires one new sign-in. New sessions expire after seven days and signing out revokes the session on the server.
+
+```mermaid
+flowchart LR
+  Finder[Finder with QR tag] --> API[Vercel Node API]
+  Guardian[Guardian workspace] --> API
+  Coordinator[Coordinator workspace] --> API
+  API --> DB[(Neon PostgreSQL)]
+```
+
+Profiles and cases share one locked state row. [Session hashes and rate-limit counters](migrations/002_sessions_and_limits.sql) use separate indexed tables. See the [environment template](.env.example) and [security reporting instructions](SECURITY.md).
+
+Run `npm test` for the API checks and `npm run build` for the static site. GitHub Actions also runs the checks with two API workers sharing disposable PostgreSQL. Tests use fictional accounts and reports.
 
 ## Acknowledgments
 
